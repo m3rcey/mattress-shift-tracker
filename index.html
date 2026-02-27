@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Shift Goal Tracker | $1M Mission</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { 
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+      min-height: 100vh;
+      color: #fff;
+      padding: 16px;
+    }
+    .container { max-width: 500px; margin: 0 auto; }
+    
+    h1 { 
+      text-align: center; 
+      font-size: 1.4rem;
+      margin-bottom: 4px;
+    }
+    .subtitle { 
+      text-align: center; 
+      color: #888; 
+      margin-bottom: 20px;
+      font-size: 0.85rem;
+    }
+    
+    .card {
+      background: #1e2a4a;
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+    
+    .mission-bar {
+      background: #2d3748;
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 20px;
+      text-align: center;
+    }
+    .mission-title {
+      font-size: 0.85rem;
+      color: #aaa;
+      margin-bottom: 8px;
+    }
+    .mission-amount {
+      font-size: 2rem;
+      font-weight: 800;
+      background: linear-gradient(90deg, #f6ad55, #ed8936);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .mission-progress {
+      font-size: 0.9rem;
+      color: #68d391;
+      margin-top: 8px;
+    }
+    
+    .stats-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    .stat-box {
+      background: #232b3a;
+      border-radius: 12px;
+      padding: 16px;
+      text-align: center;
+    }
+    .stat-label {
+      font-size: 0.75rem;
+      color: #888;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 6px;
+    }
+    .stat-value {
+      font-size: 1.8rem;
+      font-weight: 700;
+      color: #4fd1c5;
+    }
+    .stat-value.upsell { color: #f6ad55; }
+    .stat-value.revenue { color: #68d391; }
+    
+    .btn {
+      display: block;
+      width: 100%;
+      padding: 14px;
+      border: none;
+      border-radius: 12px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      margin-bottom: 10px;
+    }
+    .btn-add {
+      background: #48bb78;
+      color: #fff;
+    }
+    .btn-add:hover { background: #38a169; }
+    .btn-undo {
+      background: #e53e3e;
+      color: #fff;
+    }
+    .btn-undo:hover { background: #c53030; }
+    
+    .sale-list {
+      background: #1a202c;
+      border-radius: 12px;
+      padding: 12px;
+      max-height: 200px;
+      overflow-y: auto;
+    }
+    .sale-item {
+      display: flex;
+      justify-content: space-between;
+      padding: 10px;
+      border-bottom: 1px solid #2d3748;
+      font-size: 0.9rem;
+    }
+    .sale-item:last-child { border-bottom: none; }
+    .sale-time { color: #888; font-size: 0.8rem; }
+    .sale-amount { color: #68d391; font-weight: 600; }
+    .sale-upsell { color: #f6ad55; font-size: 0.8rem; }
+    
+    .empty-state {
+      text-align: center;
+      color: #666;
+      padding: 30px;
+      font-size: 0.9rem;
+    }
+    
+    .daily-target {
+      background: linear-gradient(135deg, #2d3748, #1a202c);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .target-label { font-size: 0.85rem; color: #aaa; }
+    .target-value { font-size: 1.2rem; font-weight: 700; color: #4fd1c5; }
+    
+    .reset-link {
+      text-align: center;
+      margin-top: 20px;
+    }
+    .reset-link a {
+      color: #666;
+      font-size: 0.8rem;
+      text-decoration: underline;
+      cursor: pointer;
+    }
+    
+    .quick-add {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .quick-btn {
+      background: #2d3748;
+      border: none;
+      color: #fff;
+      padding: 12px 8px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+    .quick-btn:hover { background: #3d4a5c; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🛏️ Shift Tracker</h1>
+    <p class="subtitle">Track your path to $1M</p>
+    
+    <div class="mission-bar">
+      <div class="mission-title">2026 ANNUAL GOAL</div>
+      <div class="mission-amount">$<span id="annualTotal">0</span></div>
+      <div class="mission-progress">$1,000,000 goal — <span id="percentComplete">0.00</span>% complete</div>
+    </div>
+    
+    <div class="daily-target">
+      <span class="target-label">Today's Target ($5K/day avg)</span>
+      <span class="target-value">$<span id="dailyTotal">0</span></span>
+    </div>
+    
+    <div class="card">
+      <div class="stats-grid">
+        <div class="stat-box">
+          <div class="stat-label">Units Sold</div>
+          <div class="stat-value" id="unitsSold">0</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Upsell %</div>
+          <div class="stat-value upsell" id="upsellRate">0%</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Mattress $</div>
+          <div class="stat-value revenue" id="mattressTotal">$0</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Add-ons $</div>
+          <div class="stat-value upsell" id="upsellTotal">$0</div>
+        </div>
+      </div>
+    </div>
+    
+    <div class="card">
+      <div class="quick-add">
+        <button class="quick-btn" onclick="quickAdd(1200, 300)">Queen Set<br>+$300</button>
+        <button class="quick-btn" onclick="quickAdd(1500, 400)">King Set<br>+$400</button>
+        <button class="quick-btn" onclick="quickAdd(2500, 600)">Split King<br>+$600</button>
+      </div>
+      <button class="btn btn-add" onclick="showAddModal()">+ Add Sale</button>
+      <button class="btn btn-undo" onclick="undoLastSale()">↩ Undo Last Sale</button>
+    </div>
+    
+    <div class="card">
+      <div class="stat-label" style="margin-bottom: 12px;">Today's Sales</div>
+      <div class="sale-list" id="saleList">
+        <div class="empty-state">No sales yet today. Let's get started! 🚀</div>
+      </div>
+    </div>
+    
+    <div class="reset-link">
+      <a onclick="resetDay()">Reset Today's Sales</a>
+    </div>
+  </div>
+  
+  <!-- Simple Modal for adding sale -->
+  <div id="addModal" style="display:none; position:fixed; top:0; left:0; right:0; bottom:0; background:rgba(0,0,0,0.8); align-items:center; justify-content:center; display:none;">
+    <div style="background:#1e2a4a; padding:24px; border-radius:16px; max-width:350px; width:90%;">
+      <h3 style="margin-bottom:16px;">Add Sale</h3>
+      <input type="number" id="mattressPrice" placeholder="Mattress price $" style="width:100%; padding:12px; border-radius:8px; border:none; margin-bottom:12px; font-size:1rem;">
+      <input type="number" id="upsellPrice" placeholder="Add-ons price $" style="width:100%; padding:12px; border-radius:8px; border:none; margin-bottom:16px; font-size:1rem;">
+      <button class="btn btn-add" onclick="addSale()">Add Sale</button>
+      <button class="btn btn-undo" onclick="closeModal()" style="margin-top:8px;">Cancel</button>
+    </div>
+  </div>
+
+  <script>
+    // State
+    let sales = JSON.parse(localStorage.getItem('mattressSales') || '[]');
+    let annualTotal = parseFloat(localStorage.getItem('annualTotal') || '0');
+    
+    function saveState() {
+      localStorage.setItem('mattressSales', JSON.stringify(sales));
+      localStorage.setItem('annualTotal', annualTotal.toString());
+    }
+    
+    function updateDisplay() {
+      const units = sales.length;
+      const mattressTotal = sales.reduce((sum, s) => sum + (s.mattress || 0), 0);
+      const upsellTotal = sales.reduce((sum, s) => sum + (s.upsell || 0), 0);
+      const total = mattressTotal + upsellTotal;
+      const upsellRate = units > 0 ? Math.round((sales.filter(s => s.upsell > 0).length / units) * 100) : 0;
+      
+      document.getElementById('unitsSold').textContent = units;
+      document.getElementById('mattressTotal').textContent = '$' + mattressTotal.toLocaleString();
+      document.getElementById('upsellTotal').textContent = '$' + upsellTotal.toLocaleString();
+      document.getElementById('upsellRate').textContent = upsellRate + '%';
+      document.getElementById('dailyTotal').textContent = total.toLocaleString();
+      
+      // Annual
+      const grandTotal = annualTotal + total;
+      document.getElementById('annualTotal').textContent = grandTotal.toLocaleString();
+      document.getElementById('percentComplete').textContent = (grandTotal / 1000000 * 100).toFixed(2);
+      
+      // Sale list
+      const listEl = document.getElementById('saleList');
+      if (sales.length === 0) {
+        listEl.innerHTML = '<div class="empty-state">No sales yet today. Let\'s get started! 🚀</div>';
+      } else {
+        listEl.innerHTML = sales.slice().reverse().map((s, i) => `
+          <div">
+            <div class="sale-item>
+              <div class="sale-time">${s.time}</div>
+              ${s.upsell > 0 ? `<div class="sale-upsell">+$${s.upsell} add-ons</div>` : ''}
+            </div>
+            <div class="sale-amount">$${(s.mattress + s.upsell).toLocaleString()}</div>
+          </div>
+        `).join('');
+      }
+    }
+    
+    function quickAdd(mattress, upsell) {
+      const now = new Date();
+      sales.push({
+        mattress,
+        upsell,
+        time: now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+      });
+      saveState();
+      updateDisplay();
+    }
+    
+    function showAddModal() {
+      document.getElementById('addModal').style.display = 'flex';
+      document.getElementById('mattressPrice').value = '';
+      document.getElementById('upsellPrice').value = '';
+      document.getElementById('mattressPrice').focus();
+    }
+    
+    function closeModal() {
+      document.getElementById('addModal').style.display = 'none';
+    }
+    
+    function addSale() {
+      const mattress = parseFloat(document.getElementById('mattressPrice').value) || 0;
+      const upsell = parseFloat(document.getElementById('upsellPrice').value) || 0;
+      
+      if (mattress > 0) {
+        const now = new Date();
+        sales.push({
+          mattress,
+          upsell,
+          time: now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+        });
+        saveState();
+        updateDisplay();
+        closeModal();
+      }
+    }
+    
+    function undoLastSale() {
+      if (sales.length > 0) {
+        sales.pop();
+        saveState();
+        updateDisplay();
+      }
+    }
+    
+    function resetDay() {
+      if (confirm('Reset today\'s sales? This won\'t affect your annual total.')) {
+        sales = [];
+        saveState();
+        updateDisplay();
+      }
+    }
+    
+    // Initialize
+    updateDisplay();
+  </script>
+</body>
+</html>
